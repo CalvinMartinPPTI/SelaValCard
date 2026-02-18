@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>For Sela — khusus buat kamu 🌸</title>
+  <style>
+    /* RESET & DASAR */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent; /* hilangkan sorotan abu di iOS */
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(145deg, #000000 0%, #c33623 80%, #ffffff 100%);
+      font-family: 'Segoe UI', 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      position: relative;
+      touch-action: pan-y pinch-zoom; /* tetap bisa zoom/scroll halus */
+    }
+
+    /* FLOATING HEARTS BACKGROUND */
+    .heart-float {
+      position: absolute;
+      font-size: 1.8rem;
+      animation: floatUp 8s linear infinite;
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+      filter: drop-shadow(0 0 6px rgb(255, 255, 255));
+      user-select: none;
+      will-change: transform;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(110vh) rotate(0deg) scale(0.4);
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(-10vh) rotate(360deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* KARTU UTAMA */
+    .card-container {
+      perspective: 1500px;
+      z-index: 10;
+      width: 90%;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .card {
+      width: 100%;
+      aspect-ratio: 3 / 5;        /* diperbesar sedikit agar muat teks */
+      max-width: 340px;
+      margin: 0 auto;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      border-radius: 32px;
+      cursor: pointer;
+      box-shadow: 0 35px 70px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
+      background: linear-gradient(145deg, rgba(247, 0, 0, 0.4), rgba(0, 0, 0, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.3), inset 0 0 40px rgba(255, 230, 230, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;  /* penting: konten mulai dari atas */
+      color: #2d1b1b;
+      text-align: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      padding: 20px 15px;
+      text-shadow: 0 2px 5px rgba(255, 255, 255, 0.5);
+    }
+
+    /* SISI BELAKANG (khusus scroll) */
+    .back {
+        transform: rotateY(180deg);
+        overflow-y: auto !important;
+        scroll-behavior: smooth;
+        padding: 20px 25px 20px 15px !important; /* kanan diperbesar */
+        scrollbar-width: thin;
+        scrollbar-color: #b90a0a #000000;
+        justify-content: flex-start;
+    }
+
+
+    .back::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .back::-webkit-scrollbar-track {
+      background: rgba(255, 230, 230, 0.5);
+      /* border-radius: 10px; */
+    }
+
+    .back::-webkit-scrollbar-thumb {
+      background: #ff9eb5;
+      /* border-radius: 10px; */
+    }
+
+    /* AGAR SCROLL HALUS & TIDAK KELUAR */
+    .back p {
+      margin-bottom: 10px;
+      max-width: 100%;
+      word-wrap: break-word;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 12px 15px;
+      background: rgba(255, 240, 245, 0.25);
+      border-radius: 24px;
+      text-align: left;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      color: #331c1c;
+    }
+
+    .card.flip {
+      transform: rotateY(180deg);
+    }
+
+    /* TOMBOL */
+    button {
+      margin-top: 12px;
+      padding: 12px 32px;
+      border: none;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #b34162;
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid rgba(255, 180, 180, 0.7);
+      box-shadow: 0 8px 18px rgba(190, 70, 90, 0.2);
+      -webkit-touch-callout: none;
+      flex-shrink: 0;           /* tombol tidak mengecil */
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 26px rgba(180, 60, 80, 0.3);
+      color: #a13050;
+    }
+
+    /* HEADINGS */
+    h2 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      background: linear-gradient(130deg, #ffffff, #ff0073);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(255, 157, 157, 0.8);
+      flex-shrink: 0;
+    }
+
+    .front h2 {
+      background: linear-gradient(145deg, #ffffff, #ffb2c4);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .back h2 {
+      background: linear-gradient(145deg, #f1a4c8, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      font-size: 1.9rem;
+    }
+
+    /* DEKORASI (love, bunga) */
+    .card-face::before {
+      content: "✨";
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.8rem;
+      opacity: 0.5;
+      filter: drop-shadow(0 0 4px rgb(255, 228, 77));
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .back::before {
+      content: "💫";
+    }
+
+    .card-face::after {
+      content: "🌸";
+      position: absolute;
+      bottom: 15px;
+      left: 20px;
+      font-size: 2rem;
+      opacity: 0.4;
+      transform: rotate(-10deg);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .back::after {
+      content: "🌼";
+    }
+
+    /* HINT UNTUK iOS / SENTUHAN */
+    .ios-hint {
+      position: absolute;
+      bottom: 15px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #582b3b;
+      background: rgba(255, 240, 240, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      width: fit-content;
+      margin: 0 auto;
+      border-radius: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0.9;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: opacity 0.3s;
+    }
+
+    .ios-hint.fade-out {
+      opacity: 0;
+    }
+
+    /* MEMASTIKAN SISI DEPAN JUGA RAPI */
+    .front {
+      justify-content: center;  /* depan tetap di tengah */
+    }
+
+    .front p {
+      background: rgba(255, 220, 220, 0.3);
+      font-size: 1.1rem;
+      max-width: 260px;
+    }
+
+    /* SCROLL TIPIS DAN ELEGAN */
+    .back {
+      scrollbar-width: thin;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- hint interaktif -->
+  <div class="ios-hint" id="iosHint">👆 ketuk kartu / tekan tombol</div>
+
+  <div class="card-container">
+    <div class="card" id="card">
+
+      <!-- SISI DEPAN -->
+      <div class="card-face front">
+        <h2 style="text-align: center;">Beloved<br>One 💕</h2>
+        <button id="frontBtn">buka →</button>
+      </div>
+
+      <!-- SISI BELAKANG (dengan scroll otomatis) -->
+      <div class="card-face back">
+        <h2 style="margin-top: 0;">You Are Special ✨</h2>
+        <p style="color: #ffffff;">
+          Sayang Sela 🌻<br><br>
+          Happy Valentine's Day yaa 🤍<br><br>
+          Mungkin Valentine identik dengan coklat, bunga, atau hal-hal manis lainnya.<br>
+          Tapi buat aku, hari ini lebih tentang menghargai seseorang yang berarti.<br><br>
+          Terima kasih ya…<br>
+          Untuk semua sabar kamu.<br>
+          Untuk semua usaha kamu.<br>
+          Untuk semua perasaan yang mungkin kadang berat, tapi tetap kamu perjuangkan.<br><br>
+          Aku tahu aku nggak selalu sempurna.<br>
+          Aku masih belajar. Masih berproses.<br>
+          Tapi satu hal yang pasti, aku nggak pernah main-main soal kamu.<br><br>
+          Aku nggak mau jadi yang paling manis cuma hari ini.<br>
+          Aku mau jadi yang paling konsisten setiap hari.<br><br>
+          Kalau hari ini tentang cinta, maka versiku sederhana,<br>
+          aku mau tetap di sini, pelan-pelan, tapi serius.<br><br>
+          Semoga hati kamu tenang.<br>
+          Semoga kamu selalu merasa dihargai.<br>
+          Semoga kamu tahu… kamu berarti.<br><br>
+          -V 🤍
+        </p>
+        <button id="backBtn" style="margin: 10px 0 5px;">← kembali</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const card = document.getElementById('card');
+      const frontBtn = document.getElementById('frontBtn');
+      const backBtn = document.getElementById('backBtn');
+      const iosHint = document.getElementById('iosHint');
+
+      // --- deteksi iOS / perangkat sentuh ---
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+      // Atur teks hint sesuai perangkat
+      if (isIOS) {
+        iosHint.innerText = '👆 buka di iOS: ketuk kartu atau tombol';
+      } else if (isTouchDevice) {
+        iosHint.innerText = '👆 sentuh kartu untuk membuka';
+      } else {
+        iosHint.innerText = '🖱️ gerakkan mouse ke kartu';
+      }
+
+      // Hint menghilang setelah 4 detik
+      setTimeout(() => {
+        iosHint.classList.add('fade-out');
+        setTimeout(() => {
+          if (iosHint.parentNode) iosHint.style.display = 'none';
+        }, 1000);
+      }, 4000);
+
+      // --- LOGIKA FLIP (tombol + kartu) ---
+      card.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        card.classList.toggle('flip');
+      });
+
+      frontBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        card.classList.add('flip');
+      });
+
+      backBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        card.classList.remove('flip');
+      });
+
+      // --- EFEK TILT (hanya untuk non-sentuh) ---
+      if (!isIOS && !isTouchDevice) {
+        card.addEventListener('mousemove', (e) => {
+          if (card.classList.contains('flip')) return;
+
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+
+          const rotateX = (y - centerY) / 22;
+          const rotateY = (centerX - x) / 22;
+
+          card.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          if (!card.classList.contains('flip')) {
+            card.style.transform = 'rotateY(0) rotateX(0)';
+          }
+        });
+      } else {
+        card.style.transform = ''; // tidak ada tilt di perangkat sentuh
+      }
+
+      // --- MUTATION OBSERVER: menjaga transform saat flip ---
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mut) => {
+          if (mut.attributeName === 'class') {
+            if (card.classList.contains('flip')) {
+              card.style.transform = 'rotateY(180deg) rotateX(0)';
+            } else {
+              card.style.transform = 'rotateY(0) rotateX(0)';
+            }
+          }
+        });
+      });
+      observer.observe(card, { attributes: true });
+
+      // Tambahan untuk memastikan setelah mouseleave di flip tetap benar
+      card.addEventListener('mouseleave', () => {
+        if (card.classList.contains('flip')) {
+          card.style.transform = 'rotateY(180deg) rotateX(0)';
+        } else if (!isIOS && !isTouchDevice) {
+          // sudah ditangani di atas
+        } else {
+          card.style.transform = 'rotateY(0) rotateX(0)';
+        }
+      });
+
+      // --- FLOATING HEARTS GENERATOR (ringan) ---
+      function createHeart() {
+        const heartEl = document.createElement('div');
+        heartEl.classList.add('heart-float');
+        const symbols = ['💖', '🌸', '✨', '💗', '🌷', '💘', '🌺', '💞', '🌼', '⭐'];
+        heartEl.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+        heartEl.style.left = Math.random() * 100 + '%';
+        heartEl.style.animationDuration = (Math.random() * 6 + 4) + 's';
+        heartEl.style.fontSize = (Math.random() * 1.8 + 1.2) + 'rem';
+        heartEl.style.opacity = 0.3 + Math.random() * 0.5;
+        document.body.appendChild(heartEl);
+
+        setTimeout(() => {
+          if (heartEl.parentNode) heartEl.remove();
+        }, 10000);
+      }
+
+      setInterval(createHeart, 700);
+      for (let i = 0; i < 6; i++) {
+        setTimeout(createHeart, i * 150);
+      }
+
+      // Optimasi untuk iOS: manipulasi sentuhan
+      if (isIOS) {
+        card.style.touchAction = 'manipulation';
+      }
+
+      // Saat pertama kali disentuh, hint bisa langsung menghilang
+      document.body.addEventListener('touchstart', function onceTouch() {
+        iosHint.classList.add('fade-out');
+        setTimeout(() => {
+          if (iosHint.parentNode) iosHint.style.display = 'none';
+        }, 500);
+        document.body.removeEventListener('touchstart', onceTouch);
+      }, { once: true });
+
+    })();
+  </script>
+</body>
+</html>
